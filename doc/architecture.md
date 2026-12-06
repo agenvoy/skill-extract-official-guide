@@ -1,6 +1,6 @@
 # extract-official-guide - Architecture
 
-Last updated: 2026-12-01
+Last updated: 2026-12-07
 
 > Back to [README](../README.md)
 
@@ -167,3 +167,7 @@ stateDiagram-v2
     ReportOnly --> [*]
     Verify --> [*]
 ```
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

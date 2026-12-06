@@ -1,6 +1,6 @@
 # extract-official-guide - 架構
 
-最後更新：2026-12-01
+最後更新：2026-12-07
 
 > 返回 [README](./README.zh.md)
 
@@ -167,3 +167,7 @@ stateDiagram-v2
     僅報告 --> [*]
     驗證 --> [*]
 ```
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

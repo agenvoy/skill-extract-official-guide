@@ -1,6 +1,6 @@
 # extract-official-guide - Documentation
 
-Last updated: 2026-12-01
+Last updated: 2026-12-07
 
 > Back to [README](../README.md)
 
@@ -145,3 +145,7 @@ Only these headings, in this order: `Acting`, `Scope`, `Instructions`, `Tools`, 
 | Anthropic | `claude`, `claude-fable-5`, `claude-fable-5-1`, `claude-opus-4-8`, `claude-haiku-5-5`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5`, `claude-sonnet-5-5` |
 | OpenAI | `gpt-4.1`, `gpt-5`, `gpt-5.1`, `gpt-5.2`, `gpt-5.3`, `gpt-5.4`, `gpt-5.5`, `gpt-5.6`, `gpt-6`, `gpt-6-astra` |
 | Google | `gemini` |
+
+***
+
+©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)
