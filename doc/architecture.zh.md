@@ -1,5 +1,7 @@
 # extract-official-guide - 架構
 
+最後更新：2026-12-01
+
 > 返回 [README](./README.zh.md)
 
 ## 概覽
@@ -105,19 +107,20 @@ graph LR
 
 ## Module: 分層注入
 
-`officialGuideSection()` 每層各挑一份疊加注入。
+`officialGuideSection()` 每層各挑一份疊加，並合併同名區塊後注入。
 
 ```mermaid
 graph TB
     M[模型名] --> N[claude 開頭時<br>. 正規化為 -]
     N --> K{型號檔命中？<br>長 key 優先}
     N --> VQ{含廠商字樣？}
-    BASE["_base.md"] --> P[注入內容]
-    K -->|是| MF["&lt;key&gt;.md"] --> P
-    VQ -->|是| VF["_vendor_&lt;vendor&gt;.md"] --> P
+    BASE["_base.md"] --> G[mergeGuideSections<br>每個標題只出現一次<br>base → vendor → model<br>逐字相同去重]
+    K -->|是| MF["&lt;key&gt;.md"] --> G
+    VQ -->|是| VF["_vendor_&lt;vendor&gt;.md"] --> G
     K -->|否| BOTH{兩者皆未命中？}
     VQ -->|否| BOTH
-    BOTH -->|是| UNL["_base_unlisted.md"] --> P
+    BOTH -->|是| UNL["_base_unlisted.md"] --> G
+    G --> P[注入內容]
 ```
 
 ## 資料流

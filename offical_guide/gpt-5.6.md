@@ -1,6 +1,6 @@
 # Using GPT-5.6
 
-Retrieved 2026-09-27 from https://developers.openai.com/api/docs/guides/latest-model/gpt-5.6.md
+Retrieved 2026-11-05 from https://developers.openai.com/api/docs/guides/latest-model/gpt-5.6.md
 
 ---
 

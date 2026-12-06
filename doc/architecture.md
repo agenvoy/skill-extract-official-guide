@@ -1,5 +1,7 @@
 # extract-official-guide - Architecture
 
+Last updated: 2026-12-01
+
 > Back to [README](../README.md)
 
 ## Overview
@@ -105,19 +107,20 @@ graph LR
 
 ## Module: Layered Injection
 
-`officialGuideSection()` picks one file per layer and stacks them.
+`officialGuideSection()` picks one file per layer, stacks them, and merges same-name sections.
 
 ```mermaid
 graph TB
     M[Model name] --> N[claude prefix<br>normalize . to -]
     N --> K{Model file match?<br>longest key wins}
     N --> VQ{Contains vendor name?}
-    BASE["_base.md"] --> P[Injected content]
-    K -->|Yes| MF["&lt;key&gt;.md"] --> P
-    VQ -->|Yes| VF["_vendor_&lt;vendor&gt;.md"] --> P
+    BASE["_base.md"] --> G[mergeGuideSections<br>one heading each<br>base → vendor → model<br>drop verbatim duplicates]
+    K -->|Yes| MF["&lt;key&gt;.md"] --> G
+    VQ -->|Yes| VF["_vendor_&lt;vendor&gt;.md"] --> G
     K -->|No| BOTH{Neither matched?}
     VQ -->|No| BOTH
-    BOTH -->|Yes| UNL["_base_unlisted.md"] --> P
+    BOTH -->|Yes| UNL["_base_unlisted.md"] --> G
+    G --> P[Injected content]
 ```
 
 ## Data Flow

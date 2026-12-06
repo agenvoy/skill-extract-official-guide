@@ -1,6 +1,6 @@
 # Using GPT-5
 
-Retrieved 2026-09-27 from https://developers.openai.com/api/docs/guides/latest-model/gpt-5.md
+Retrieved 2026-12-07 from https://developers.openai.com/api/docs/guides/latest-model/gpt-5.md
 Cookbook prompting guide appended from https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/gpt-5/gpt-5_prompting_guide.ipynb
 
 ---
@@ -15,7 +15,7 @@ GPT-5 represents a substantial leap forward in agentic task performance, coding,
 
 While we trust it will perform excellently “out of the box” across a wide range of domains, in this guide we’ll cover prompting tips to maximize the quality of model outputs, derived from our experience training and applying the model to real-world tasks. We discuss concepts like improving agentic task performance, ensuring instruction adherence, making use of new API features, and optimizing coding for frontend and software engineering tasks—with key insights into AI code editor Cursor’s prompt tuning work with GPT-5.
 
-We’ve seen significant gains from applying these best practices and adopting our canonical tools whenever possible, and we hope that this guide, along with the [prompt optimizer tool](https://platform.openai.com/chat/edit?optimize=true) we’ve built, will serve as a launchpad for your use of GPT-5. But as always, remember that prompting is not a one-size-fits-all exercise—we encourage you to run experiments and iterate on the foundation offered here to find the best solution for your problem.
+We’ve seen significant gains from applying these best practices and adopting our canonical tools whenever possible, and we hope that this guide will serve as a launchpad for your use of GPT-5. But as always, remember that prompting is not a one-size-fits-all exercise—we encourage you to run experiments and iterate on the foundation offered here to find the best solution for your problem.
 
 ## What's new
 
@@ -324,7 +324,7 @@ By resolving the instruction hierarchy conflicts, GPT-5 elicits much more effici
 - Changing auto-assignment to occur after contacting a patient, auto-assign the earliest same-day slot after informing the patient of your actions. to be consistent with only scheduling with consent.
 - Adding Do not do lookup in the emergency case, proceed immediately to providing 911 guidance. to let the model know it is ok to not look up in case of emergency.
 
-We understand that the process of building prompts is an iterative one, and many prompts are living documents constantly being updated by different stakeholders - but this is all the more reason to thoroughly review them for poorly-worded instructions. Already, we’ve seen multiple early users uncover ambiguities and contradictions in their core prompt libraries upon conducting such a review: removing them drastically streamlined and improved their GPT-5 performance. We recommend testing your prompts in our [prompt optimizer tool](https://platform.openai.com/chat/edit?optimize=true) to help identify these types of issues.
+We understand that the process of building prompts is an iterative one, and many prompts are living documents constantly being updated by different stakeholders - but this is all the more reason to thoroughly review them for poorly-worded instructions. Already, we’ve seen multiple early users uncover ambiguities and contradictions in their core prompt libraries upon conducting such a review: removing them drastically streamlined and improved their GPT-5 performance.
 
 #### Minimal reasoning
 
@@ -1142,4 +1142,3 @@ Efficiency is key. you have a time limit. Be meticulous in your planning, tool c
 Never use editor tools to edit files. Always use the \`apply_patch\` tool.
 </final_instructions>
 ```
-

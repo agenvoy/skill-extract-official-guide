@@ -9,11 +9,13 @@ description: 從 claude / openai / gemini 官網下載 prompting guide 到 skill
 
 | | 路徑 |
 |---|---|
-| 來源留底 | `~/.claude/skills/extract-official-guide/offical_guide/<key>.md`（原始全文，16–98 KB） |
+| 來源留底 | `{skill_dir}/offical_guide/<key>.md`（原始全文，16–98 KB） |
 | 產出（模型檔） | `<DEST>/<key>.md`（55 行、6 區塊上限） |
 | 產出（vendor） | `<DEST>/_vendor_<vendor>.md`（35 行、5 區塊上限） |
 | 產出（base） | `<DEST>/_base.md`、`<DEST>/_base_unlisted.md`（各 20 行、4 區塊上下） |
 | 預設 `<DEST>` | `<repo>/configs/prompts/system_prompt/official_guides/`（Agenvoy；其他 repo 必須明給） |
+
+`{skill_dir}` 為本 `SKILL.md` 所在目錄的絕對路徑，依當前執行環境實際載入位置代入。
 
 萃取規範對所有廠商、所有型號**完全一致**：同一份「一律不收」清單、同一份刪除理由表、同一個行數與區塊上限。不因廠商不同而放寬。
 
@@ -42,7 +44,7 @@ description: 從 claude / openai / gemini 官網下載 prompting guide 到 skill
 | 刪除可追溯 | 每筆刪除都能指出對造原文（`_base.md`、共通層、本地契約、同檔另一條、工具 description）|
 | 覆寫經同意 | 目標檔已存在時先出 diff 再問；未得同意不寫 |
 | 實測 | 行數／區塊數／build／注入分岔皆實跑，不估算 |
-| 破壞性變更對齊 | `CHANGELOG.md`「破壞性變更」逐項比對過既有產物，命中項已出 diff 並依同意處理 |
+| 破壞性變更對齊 | `CHANGELOG.md`「破壞性變更」逐項比對過既有產物，命中項已出 diff 並依同意處理；本次改了 `SKILL.md` 者已更新 CHANGELOG |
 
 **停止條件：** 上述六項通過 + 輸出報告即停。不順手改 `_base.md` 以外的共通層、不補文件、不 commit。
 
@@ -52,10 +54,10 @@ description: 從 claude / openai / gemini 官網下載 prompting guide 到 skill
 
 三個階段，順序不可換：**先下載，再萃 base，最後萃模型檔**。模型檔要對 `_base.md` 去重，base 沒定稿就沒有去重的對照物。
 
-開工前讀 `CHANGELOG.md` 定位差異：「破壞性變更」全部項目逐項比對既有產物（`offical_guide/<key>.md` 與 `<DEST>` 下各檔），命中即修改，但寫入照「留底既存」「目標既存」的契約走——出 diff → 問 → 同意才寫，命中不構成覆寫同意；回應中列出命中項與改動。
+開工前讀 `CHANGELOG.md` 定位差異：「破壞性變更」全部項目逐項比對既有產物（`{skill_dir}/offical_guide/<key>.md` 與 `<DEST>` 下各檔），命中即修改，但寫入照「留底既存」「目標既存」的契約走——出 diff → 問 → 同意才寫，命中不構成覆寫同意；回應中列出命中項與改動。
 
 ```
-階段 A：下載（→ <SKILL_DIR>/offical_guide/）
+階段 A：下載（→ {skill_dir}/offical_guide/）
   A1 Resolve    →  key → URL（來源登錄表）；未登錄的 key 反問 URL，不猜
   A2 Fetch      →  抓全文；抓失敗記下來繼續下一個，不用記憶內容代替
   A3 Reconcile  →  留底已存在 → diff → 問要不要更新（見「留底既存」）
@@ -104,11 +106,10 @@ description: 從 claude / openai / gemini 官網下載 prompting guide 到 skill
 
 ## 留底既存（下載階段）
 
-`offical_guide/<key>.md` 已存在時：
+`{skill_dir}/offical_guide/<key>.md` 已存在時：
 
 ```bash
-SKILL_DIR=~/.claude/skills/extract-official-guide
-diff -u "$SKILL_DIR/offical_guide/<key>.md" /tmp/fetched-<key>.md
+diff -u "{skill_dir}/offical_guide/<key>.md" /tmp/fetched-<key>.md
 ```
 
 | diff 結果 | 動作 |
@@ -168,7 +169,7 @@ _base.md  +  _vendor_<vendor>.md  +  <key>.md
 - `## Instruction conflicts` —— 疊了多層指令來源（system prompt、skill、MCP server instructions、工作目錄 `CLAUDE.md`、persona、rule），仲裁規則是本地需求。18 份模型檔只有 `gpt-5.4` 有 `## Instruction priority`，且講的是 recency 不是 specificity，兩者互補
 - `## Tools` —— 18 份裡 10 份沒有工具區塊（6 份 claude-*、`gemini`、`gpt-5.5`、`gpt-6`、`gpt-6-astra`）
 
-新增條目進 `_base.md` 前先跑重疊檢查（見「Verify」）。**計數是叫你去看，不是叫你直接搬**：固定字彙讓標題必然撞名，`## Tools` 在 8 份模型檔出現不代表那 8 份管的是同一條規則（模型檔的 `## Tools` 講觸發與批次，`_base.md` 的講「別猜參數」「沒讀過就別描述」）。逐條比對規則本身，真的有三份以上在講同一件事才搬。
+新增條目進 `_base.md` 前先跑重疊檢查（見「Verify」）。**計數是叫你去看，不是叫你直接搬**：固定字彙讓標題必然撞名，`## Tools` 在 8 份模型檔出現不代表那 8 份管的是同一條規則（模型檔的 `## Tools` 講觸發與批次，`_base.md` 的講「別猜參數」「只依資料相依排序」）。逐條比對規則本身，真的有三份以上在講同一件事才搬。
 
 ---
 
@@ -205,7 +206,7 @@ _base.md  +  _vendor_<vendor>.md  +  <key>.md
 | 區塊 | 為何 |
 |---|---|
 | `## Plan` / `## Planning` / `## Before acting` | 流程 SOP，模型原生會做 |
-| `## Progress updates` 的節奏規定 | 共通層 `Agentic runs narrate` 已管（該區塊若有模型專屬的反預設條目，只收那幾條） |
+| `## Progress updates` 的節奏規定 | 共通層刻意不要求進度敘述，進度由 `write_todo` 承擔（該區塊若有模型專屬的反預設條目，只收那幾條） |
 | `## Answer shape` / `## Final answers` / `## Delivery` 的長度與版面規定 | 共通層 `Output shape` 已管 |
 | `## Design work` / `## Frontend` / `## Structured extraction` / `## One-shot applications` | 領域專章，`configs/prompts/guide/*.md` 按 topic 承接 |
 | `## Without reasoning` | 注入時不看 reasoning level，reasoning 開著也會帶。要收回來得先讓 `officialGuideSection()` 收該參數 |
@@ -221,8 +222,8 @@ _base.md  +  _vendor_<vendor>.md  +  <key>.md
 
 | 刪除理由 | 判準與實例 |
 |---|---|
-| 與 `_base.md` 重複 | 逐字或近逐字同一條規則。加了 nuance 的保留——base 說「independent → one batch」，`gpt-5.4` 說「never parallelise dependent, ambiguous or irreversible steps」，後者更細，留 |
-| 與共通層重複或相反 | `system_prompt.md` 的 `## Behavioral Constraints` 是本地輸出契約，優先。改模型檔，不改共通層。實例：`Complex work → bullets covering ... risks, next steps, open questions` 對造共通層 `Cut what you did not do ... closing summaries` |
+| 與 `_base.md` 重複 | 逐字或近逐字同一條規則。加了 nuance 的保留 |
+| 與共通層重複或相反 | `system_prompt.md` 的 `## Behavioral Constraints` 是本地輸出契約，優先。改模型檔，不改共通層。實例：`Complex work → bullets covering ... risks, next steps, open questions` 對造共通層 `Output shape`。加了 nuance 的保留——共通層 `Tool calls` 說「batch independent calls」，`gpt-5.4` 說「never parallelise dependent, ambiguous or irreversible steps」，後者更細，留 |
 | 與本地契約相反 | 本地契約優先。實例：`User instructions outrank a skill's guidance` 對造 `skill_execution.md` 原則 5（`follow the skill step but explicitly acknowledge the conflict`）與 `skillsHeader` 的 STRICT EXECUTION |
 | 檔案內自相矛盾 | 保留較具體的一條。實例：`Summarise the intended action and its parameters before executing` vs 同檔 `Never narrate routine reads and test runs` |
 | 思考指導 | 告訴模型「想多深、多用心」的句子，交給模型自己的推理能力。實例：`Set your own quality rubric first`、`Self-critique the current approach at intervals`、`Hold competing hypotheses`、`Do not stop at the first plausible answer`、`Certainty about correctness comes before handing back`、`Think very hard before answering` |
@@ -241,8 +242,8 @@ _base.md  +  _vendor_<vendor>.md  +  <key>.md
 
 | 對照對象 | 路徑 | 管什麼 |
 |---|---|---|
-| 輸出契約 | `configs/prompts/system_prompt/system_prompt.md` §Behavioral Constraints | 語言、輸出深度、輸出形狀、long-form 落檔、narration、shortcut 揭露、路徑形狀 |
-| 結構性規則 | `.../official_guides/_base.md` | 指令衝突仲裁、工具呼叫紀律 |
+| 輸出契約 | `configs/prompts/system_prompt/system_prompt.md` §Behavioral Constraints | 語言、輸出深度、輸出形狀、重做、long-form 落檔、partial work 揭露、交付、路徑形狀、工具呼叫紀律（獨立呼叫批次、先讀再描述）、不可信內容是資料不是指令 |
+| 結構性規則 | `.../official_guides/_base.md` | 指令衝突仲裁、參數不猜、只依資料相依排序、狀態變更回報 |
 | agentic 基線 | `.../official_guides/_base_unlisted.md` | Acting／Long inputs／Verification／Scope |
 | 領域專章 | `configs/prompts/guide/*.md` | 前端渲染、市場分析、subagent 派工、RAG、工具錯誤處理等 |
 | 工具層 | 各工具的 `Description` 與參數 `describe` | 「哪個需求用哪個工具、怎麼用」 |

@@ -1,5 +1,7 @@
 # extract-official-guide - Documentation
 
+Last updated: 2026-12-01
+
 > Back to [README](../README.md)
 
 ## Prerequisites
@@ -28,11 +30,11 @@ Reload skills and `extract-official-guide` appears in the skill list.
 
 ## Configuration
 
-The skill reads no environment variables; command arguments and the paths below control all behavior.
+The skill reads no environment variables; command arguments and the paths below control all behavior. `{skill_dir}` is the directory that holds this skill's `SKILL.md`.
 
 | Item | Path | Description |
 |------|------|-------------|
-| Source archive | `~/.claude/skills/extract-official-guide/offical_guide/<key>.md` | Full vendor text; first line is `Retrieved <YYYY-MM-DD> from <url>` |
+| Source archive | `{skill_dir}/offical_guide/<key>.md` | Full vendor text; first line is `Retrieved <YYYY-MM-DD> from <url>` |
 | Default output | `<repo>/configs/prompts/system_prompt/official_guides/` | The skill asks instead of creating it when missing |
 
 ## Usage
@@ -98,10 +100,12 @@ When an archive or output file already exists, the skill prints a diff summary a
 
 | Vendor | key | Source |
 |--------|-----|--------|
-| Anthropic | `claude` (overview) | `platform.claude.com/.../claude-prompting-best-practices.md` |
+| Anthropic | `_vendor_claude` (overview, archived as `claude`) | `platform.claude.com/.../claude-prompting-best-practices.md` |
 | Anthropic | `claude-<model>` | `prompting-claude-<model>.md` on the same path; URL taken from the overview's model-specific guidance table |
 | OpenAI | `gpt-<ver>` | `developers.openai.com/api/docs/guides/latest-model/gpt-<ver>.md` |
-| Google | `gemini` | `ai.google.dev/gemini-api/docs/prompting-strategies` |
+| OpenAI | Current family | `developers.openai.com/api/docs/guides/latest-model.md` |
+| OpenAI | Cookbook supplement | Raw `gpt-<ver with dashes>_prompting_guide.ipynb` from `openai/openai-cookbook` |
+| Google | `gemini` | `ai.google.dev/gemini-api/docs/prompting-strategies` (HTML `<article>` region converted to markdown) |
 
 When a newer family page replaces an older model's URL, the skill falls back to Wayback and records the snapshot timestamp in the archive's first line.
 
@@ -109,10 +113,12 @@ When a newer family page replaces an older model's URL, the skill falls back to 
 
 | File | Budget | Injected when |
 |------|--------|---------------|
-| `_base.md` | 25 lines / 4 sections | Always |
+| `_base.md` | 25 lines / 4 sections | Always (instruction conflicts, no guessed parameters, data-dependency ordering, state-change reporting) |
 | `_vendor_<vendor>.md` | 35 lines / 5 sections | The model name contains the vendor name |
 | `<key>.md` | 55 lines / 6 sections | The model matches (longest key wins, one file only) |
 | `_base_unlisted.md` | 25 lines / 4 sections | Neither a model file nor a vendor file matches |
+
+`mergeGuideSections()` merges same-name sections across layers: each heading appears once, items follow base → vendor → model order, and verbatim duplicates drop.
 
 ### Heading Vocabulary
 
@@ -122,8 +128,8 @@ Only these headings, in this order: `Acting`, `Scope`, `Instructions`, `Tools`, 
 
 | Reason | Criterion |
 |--------|-----------|
-| Duplicates `_base.md` | Same rule verbatim or near-verbatim; keep versions with added nuance |
-| Duplicates or contradicts the shared layer | `system_prompt.md` §Behavioral Constraints wins |
+| Duplicates `_base.md` | Same rule verbatim or near-verbatim |
+| Duplicates or contradicts the shared layer | `system_prompt.md` §Behavioral Constraints wins; keep versions with added nuance |
 | Contradicts a local contract | The local contract wins |
 | Self-contradiction within the file | Keep the more specific rule |
 | Thinking guidance | Sentences about how hard or how deeply to think |
@@ -136,6 +142,6 @@ Only these headings, in this order: `Acting`, `Scope`, `Instructions`, `Tools`, 
 
 | Vendor | key |
 |--------|-----|
-| Anthropic | `claude`, `claude-fable-5`, `claude-fable-5-1`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5` |
+| Anthropic | `claude`, `claude-fable-5`, `claude-fable-5-1`, `claude-opus-4-8`, `claude-haiku-5-5`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5`, `claude-sonnet-5-5` |
 | OpenAI | `gpt-4.1`, `gpt-5`, `gpt-5.1`, `gpt-5.2`, `gpt-5.3`, `gpt-5.4`, `gpt-5.5`, `gpt-5.6`, `gpt-6`, `gpt-6-astra` |
 | Google | `gemini` |

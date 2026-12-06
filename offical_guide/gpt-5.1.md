@@ -1,6 +1,6 @@
 # Using GPT-5.1
 
-Retrieved 2026-09-27 from https://developers.openai.com/api/docs/guides/latest-model/gpt-5.1.md
+Retrieved 2026-12-07 from https://developers.openai.com/api/docs/guides/latest-model/gpt-5.1.md
 Cookbook prompting guide appended from https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/gpt-5/gpt-5-1_prompting_guide.ipynb
 
 ---
@@ -33,7 +33,7 @@ For developers using GPT-5, we have seen strong success with customers who follo
 3. **Coding agents:** If you’re working on a coding agent, migrate your `apply_patch` tool to our new, named implementation.
 4. **Instruction following:** For other behavior issues, GPT-5.1 is excellent at instruction-following, and you should be able to shape the behavior significantly by checking for conflicting instructions and being clear.
 
-We also released GPT-5.1-Codex. That model behaves differently from GPT-5.1; see the [Codex prompting guide](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide) for more information. For guidance on a later Codex model in the API, see [Using GPT-5.3 Codex](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.3-codex).
+We also released GPT-5.1-Codex. That model behaves differently from GPT-5.1; see the [Codex prompting guide](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide) for more information. For guidance on a later Codex model in the API, see [Using GPT-5.3-Codex](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.3-codex).
 
 ## Model, API, and feature updates
 
@@ -320,10 +320,49 @@ The apply_patch tool lets GPT-5.1 create, update, and delete files in your codeb
 
 With GPT-5.1, you can use apply_patch as a new tool type without writing custom descriptions for the tool. The description and handling are managed via the Responses API. Under the hood, this implementation uses a freeform function call rather than a JSON format. In testing, the named function decreased apply_patch failure rates by 35%.
 
+```typescript
+const response = await client.responses.create({
+  model: "gpt-5.1",
+  input: "Update the README title and fix the failing test.",
+  tools: [{ type: "apply_patch" }],
+});
+if (response.status !== "completed") {
+  throw new Error(`Response ended with status ${response.status}`);
+}
+console.log(JSON.stringify(response.output, null, 2));
+```
+
 ```python
 response = client.responses.create(
     model="gpt-5.1", input=RESPONSE_INPUT, tools=[{"type": "apply_patch"}]
 )
+```
+
+```go
+response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
+	Model: "gpt-5.1",
+	Input: responses.ResponseNewParamsInputUnion{
+		OfString: openai.String("Update the README title and fix the failing test."),
+	},
+	Tools: []responses.ToolUnionParam{
+		{
+			OfApplyPatch: &responses.ApplyPatchToolParam{},
+		},
+	},
+})
+if err != nil {
+	log.Fatal(err)
+}
+if response.Status != responses.ResponseStatusCompleted {
+	log.Fatalf("Response ended with status %s", response.Status)
+}
+output := make([]json.RawMessage, 0, len(response.Output))
+for _, item := range response.Output {
+	output = append(output, json.RawMessage(item.RawJSON()))
+}
+if err := json.NewEncoder(os.Stdout).Encode(output); err != nil {
+	log.Fatal(err)
+}
 ```
 
 ```java
@@ -331,6 +370,7 @@ import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.models.responses.ApplyPatchTool;
 import com.openai.models.responses.ResponseCreateParams;
+import com.openai.models.responses.ResponseStatus;
 
 ResponseCreateParams params =
     ResponseCreateParams.builder()
@@ -339,11 +379,29 @@ ResponseCreateParams params =
         .addTool(ApplyPatchTool.builder().build())
         .build();
 
-client.responses().create(params).output().stream()
-    .flatMap(item -> item.message().stream())
-    .flatMap(message -> message.content().stream())
-    .flatMap(content -> content.outputText().stream())
-    .forEach(text -> System.out.println(text.text()));
+var response = client.responses().create(params);
+if (response.status().filter(ResponseStatus.COMPLETED::equals).isEmpty())
+  throw new IllegalStateException(
+      "Response ended with status " + response.status().orElse(null));
+System.out.println(response.output());
+```
+
+```csharp
+using System.ClientModel.Primitives;
+using OpenAI.Responses;
+#pragma warning disable OPENAI001
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
+ResponsesClient client = new(key);
+
+CreateResponseOptions options = new("gpt-5.1",
+    [ResponseItem.CreateUserMessageItem("Update the README title and fix the failing test.")]);
+options.Tools.Add(new ApplyPatchTool());
+ResponseResult response = await client.CreateResponseAsync(options);
+if (response.Status != ResponseStatus.Completed)
+    throw new InvalidOperationException($"Response ended with status {response.Status}");
+foreach (ResponseItem item in response.OutputItems)
+    Console.WriteLine(ModelReaderWriter.Write(item));
 ```
 
 ```ruby
@@ -379,13 +437,65 @@ When the model decides to execute an apply_patch tool, you will receive an apply
 
 [This repository](https://github.com/openai/openai-cookbook/blob/main/examples/gpt-5/apply_patch.py) contains the expected implementation for the apply_patch tool executable. When your system finishes executing the patch tool, the Responses API expects a tool output in the following form:
 
+```typescript
+const result = {
+  type: "apply_patch_call_output",
+  call_id: callID,
+  status,
+  output:
+    status === "completed"
+      ? "Patch applied successfully."
+      : "Patch could not be applied.",
+};
+```
+
 ```python
-{
+output = {
     "type": "apply_patch_call_output",
     "call_id": call["call_id"],
     "status": "completed" if success else "failed",
     "output": log_output,
 }
+```
+
+```go
+message := "Patch applied successfully."
+if status == "failed" {
+	message = "Patch could not be applied."
+}
+result := map[string]any{
+	"type":    "apply_patch_call_output",
+	"call_id": callID,
+	"status":  status,
+	"output":  message,
+}
+```
+
+```java
+import com.openai.core.ObjectMappers;
+import com.openai.models.responses.ResponseInputItem;
+
+var output =
+    ResponseInputItem.ApplyPatchCallOutput.builder()
+        .callId(callId)
+        .status(
+            success
+                ? ResponseInputItem.ApplyPatchCallOutput.Status.COMPLETED
+                : ResponseInputItem.ApplyPatchCallOutput.Status.FAILED)
+        .output(success ? "Patch applied successfully." : "Patch could not be applied.")
+        .build();
+System.out.println(ObjectMappers.jsonMapper().writeValueAsString(output));
+```
+
+```csharp
+using System.ClientModel.Primitives;
+using OpenAI.Responses;
+#pragma warning disable OPENAI001
+
+ApplyPatchCallOutputItem output = new(callId, success ? ApplyPatchCallOutputStatus.Completed : ApplyPatchCallOutputStatus.Failed)
+{
+    Output = logOutput
+};
 ```
 
 ```ruby
@@ -404,8 +514,26 @@ We’ve also built a new shell tool for GPT-5.1. The shell tool allows the model
 
 The shell tool is invoked in the same way as apply_patch: include it as a tool of type `shell`.
 
+```typescript
+const tools: Tool[] = [{ type: "shell" }];
+```
+
 ```python
 tools = [{"type": "shell"}]
+```
+
+```go
+tools := []responses.ToolUnionParam{{OfShell: &responses.FunctionShellToolParam{}}}
+```
+
+```java
+import com.openai.core.ObjectMappers;
+import com.openai.models.responses.Tool;
+import java.util.List;
+
+var tools =
+    List.of(Tool.ofShell(com.openai.models.responses.FunctionShellTool.builder().build()));
+System.out.println(ObjectMappers.jsonMapper().writeValueAsString(tools));
 ```
 
 ```ruby
@@ -1201,6 +1329,3 @@ As you continue to grow your agentic systems (e.g., broadening scope or increasi
 To summarize, GPT-5.1 builds on the foundation set by GPT-5 and adds things like quicker thinking for easy questions, steerability when it comes to model output, new tools for coding use cases, and the option to set reasoning to `none` when your tasks don't require heavy thinking.
 
 Get started with GPT-5.1 in the [docs](https://platform.openai.com/docs/guides/latest-model), or read the [blog post](https://openai.com/index/gpt-5-1-for-developers/) to learn more.
-
-
-

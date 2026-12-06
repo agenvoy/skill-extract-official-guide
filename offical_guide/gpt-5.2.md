@@ -1,6 +1,6 @@
 # Using GPT-5.2
 
-Retrieved 2026-09-27 from https://developers.openai.com/api/docs/guides/latest-model/gpt-5.2.md
+Retrieved 2026-12-07 from https://developers.openai.com/api/docs/guides/latest-model/gpt-5.2.md
 Cookbook prompting guide appended from https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/gpt-5/gpt-5-2_prompting_guide.ipynb
 
 ---
@@ -31,7 +31,7 @@ Click through a few demo applications generated entirely with a single prompt, w
 
 ## Model, API, and feature updates
 
-The GPT-5.2 generation includes `gpt-5.2` for complex tasks that require broad world knowledge, `gpt-5.2-chat-latest` for ChatGPT-aligned behavior, and `gpt-5.2-pro` for problems that benefit from more compute.
+The GPT-5.2 generation includes `gpt-5.2` for complex tasks that require broad world knowledge and `gpt-5.2-pro` for problems that benefit from more compute. The [deprecation notice](https://developers.openai.com/api/docs/deprecations#2026-05-08-gpt-52-chat-latest-and-gpt-53-chat-latest-model-snapshots) lists August 10, 2026 as the shutdown date for `gpt-5.2-chat-latest` and `gpt-5.6-sol` as its replacement.
 
 For a smaller model, use `gpt-5-mini`.
 
@@ -63,7 +63,7 @@ With reasoning effort set to `none`, prompting is important. To improve the mode
 
 Reasoning effort set to none
 
-```javascript
+```typescript
 import OpenAI from "openai";
 const openai = new OpenAI();
 
@@ -171,7 +171,7 @@ require "openai"
 client = OpenAI::Client.new
 response = client.responses.create(
   model: "gpt-5.2",
-  reasoning: { effort: :minimal },
+  reasoning: { effort: :none },
   input: "Explain the bug and propose a fix."
 )
 puts(response.output_text)
@@ -205,7 +205,7 @@ When generating code with GPT-5.2, `medium` and `high` verbosity levels yield lo
 
 Control verbosity
 
-```javascript
+```typescript
 import OpenAI from "openai";
 const openai = new OpenAI();
 
@@ -327,11 +327,11 @@ Local shell is supported in GPT-5.2. The shell tool allows the model to interact
 
 When the GPT-5 model family launched, we introduced a new capability called custom tools, which lets models send any raw text as tool call input but still constrain outputs if desired. This tool behavior remains true in GPT-5.2.
 
-[Function calling guide
+[Function calling guide](https://developers.openai.com/api/docs/guides/function-calling)
+
+Learn about custom tools in the function calling guide.
 
 
-
-      Learn about custom tools in the function calling guide.](https://developers.openai.com/api/docs/guides/function-calling)
 
 #### Freeform inputs
 
@@ -344,6 +344,7 @@ Define your tool with `type: custom` to enable models to send plaintext inputs d
   "description": "Executes arbitrary python code"
 }
 ```
+
 
 #### Constraining outputs
 
@@ -360,11 +361,11 @@ This enables precise, constrained tool calls or structured responses and lets yo
 
 The `allowed_tools` parameter under `tool_choice` lets you pass N tool definitions but restrict the model to only M (&lt; N) of them. List your full toolkit in `tools`, and then use an `allowed_tools` block to name the subset and specify a mode—either `auto` (the model may pick any of those) or `required` (the model must invoke one).
 
-[Function calling guide
+[Function calling guide](https://developers.openai.com/api/docs/guides/function-calling)
+
+Learn about the allowed tools option in the function calling guide.
 
 
-
-      Learn about the allowed tools option in the function calling guide.](https://developers.openai.com/api/docs/guides/function-calling)
 
 By separating all possible tools from the subset that can be used _now_, you gain greater safety, predictability, and improved prompt caching. You also avoid brittle prompt engineering, such as hard-coded call order. GPT-5.2 dynamically invokes or requires specific functions mid-conversation while reducing the risk of unintended tool usage over long contexts.
 
@@ -387,6 +388,7 @@ By separating all possible tools from the subset that can be used _now_, you gai
 }
 ```
 
+
 For a more detailed overview of all of these new features, see the [accompanying cookbook](https://developers.openai.com/cookbook/examples/gpt-5/gpt-5-2_prompting_guide).
 
 ### Preambles
@@ -407,7 +409,7 @@ While the model should be close to a drop-in replacement for GPT-5.1, there are 
 
 Using GPT-5 models with the Responses API provides improved intelligence because of the API design. The Responses API can pass the previous turn's CoT to the model. This leads to fewer generated reasoning tokens, higher cache hit rates, and less latency. To learn more, see an [in-depth guide](https://developers.openai.com/cookbook/examples/responses_api/reasoning_items) on the benefits of the Responses API.
 
-When migrating to GPT-5.2 from an older OpenAI model, start by experimenting with reasoning levels and prompting strategies. Based on our testing, we recommend using our [prompt optimizer](https://platform.openai.com/chat/edit?models=gpt-5.2&optimize=true)—which automatically updates your prompts for GPT-5.2 based on our best practices—and following this model-specific guidance:
+When migrating to GPT-5.2 from an older OpenAI model, start by experimenting with reasoning levels and prompting strategies. Run [an evaluation](https://developers.openai.com/api/docs/guides/evaluation-best-practices) to compare results after each change. Follow this model-specific guidance.
 
 - **`gpt-5.1`**: `gpt-5.2` with default settings is meant to be a drop-in replacement.
 - **o3**: `gpt-5.2` with `medium` or `high` reasoning. Start with `medium` reasoning with prompt tuning, then increase to `high` if you aren't getting the results you want.
@@ -423,7 +425,7 @@ The following parameters are **only supported** when using GPT-5.2 with reasonin
 - `top_p`
 - `logprobs`
 
-Requests to GPT-5.2 or GPT-5.1 with any other reasoning effort setting, or to older GPT-5 models—for example, `gpt-5`, `gpt-5-mini`, or `gpt-5-nano`—that include these fields will raise an error.
+Requests to GPT-5.2 or GPT-5.1 with any other reasoning effort setting, or to older GPT-5 models (for example, `gpt-5`, `gpt-5-mini`, or `gpt-5-nano`) that include these fields will raise an error.
 
 To achieve similar results with reasoning effort set higher, or with another GPT-5 family model, try these alternative parameters:
 
@@ -636,6 +638,7 @@ Example clamp adjust based on desired verbosity:
 </output_verbosity_spec>
 ```
 
+
 #### 3.2 Preventing Scope drift (e.g., UX / design in frontend tasks)
 
 GPT-5.2 is stronger at structured code but may produce more code than the minimal UX specs and design systems. To stay within the scope, explicitly forbid extra features and uncontrolled styling.
@@ -650,6 +653,7 @@ GPT-5.2 is stronger at structured code but may produce more code than the minima
 - If any instruction is ambiguous, choose the simplest valid interpretation.
 </design_and_scope_constraints>
 ```
+
 
 For design system enforcement, reuse your 5.1 `<design_system_enforcement>` block but add “no extra features” and “tokens-only colors” for extra emphasis.
 
@@ -666,6 +670,7 @@ For long-context tasks, the prompt may benefit from **force summarization and re
 - If the answer depends on fine details (dates, thresholds, clauses), quote or paraphrase them.
 </long_context_handling>
 ```
+
 
 #### 3.4 Handling ambiguity & hallucination risk
 
@@ -685,6 +690,7 @@ Mitigation prompt:
 </uncertainty_and_ambiguity>
 ```
 
+
 You can also add a short self-check step for high-risk outputs:
 
 ```text
@@ -697,6 +703,7 @@ Before finalizing an answer in legal, financial, compliance, or safety-sensitive
 - If you find any, soften or qualify them and explicitly state assumptions.
 </high_risk_self_check>
 ```
+
 
 ### 4. Compaction (Extending Effective Context)
 
@@ -723,6 +730,7 @@ Endpoint
 POST https://api.openai.com/v1/responses/compact
 ```
 
+
 **What it does**
 
 Runs a compaction pass over a conversation and returns a compacted response object. Pass the compacted output into your next request to continue the workflow with reduced context size.
@@ -737,6 +745,23 @@ Runs a compaction pass over a conversation and returns a compacted response obje
 For guidance on when and how to compact in production, see the [Conversation State](https://developers.openai.com/api/docs/guides/conversation-state?api-mode=responses) guide and [Compact a Response](https://developers.openai.com/api/reference/resources/responses/methods/compact) page.
 
 Here is an example:
+
+```typescript
+import { toResponseInputItems } from "openai/lib/responses/ResponseInputItems";
+
+const input: OpenAI.Responses.ResponseInput = [
+  { role: "user", content: "write a very long poem about a dog." },
+];
+const response = await client.responses.create({ model: "gpt-5.2", input });
+if (response.status !== "completed") {
+  throw new Error(`Response ended with status ${response.status}`);
+}
+const compacted = await client.responses.compact({
+  model: "gpt-5.2",
+  input: [...input, ...toResponseInputItems(response.output)],
+});
+console.log(JSON.stringify(compacted, null, 2));
+```
 
 ```python
 from openai import OpenAI
@@ -757,7 +782,7 @@ response = client.responses.create(
 )
 
 
-output_json = [msg.model_dump() for msg in response.output]
+output_json = [msg.to_dict() for msg in response.output]
 
 
 # Now compact, passing the original user prompt and the assistant text as inputs
@@ -768,7 +793,7 @@ compacted_response = client.responses.compact(
             "role": "user",
             "content": "write a very long poem about a dog.",
         },
-        output_json[0],
+        *output_json,
     ],
 )
 
@@ -776,42 +801,94 @@ compacted_response = client.responses.compact(
 print(json.dumps(compacted_response.model_dump(), indent=2))
 ```
 
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+
+	"github.com/openai/openai-go/v3"
+	"github.com/openai/openai-go/v3/responses"
+)
+
+func main() {
+	client := openai.NewClient()
+	ctx := context.Background()
+	input := responses.ResponseInputParam{
+		responses.ResponseInputItemParamOfMessage("Write a very long poem about a dog.", responses.EasyInputMessageRoleUser),
+	}
+	response, err := client.Responses.New(ctx, responses.ResponseNewParams{
+		Model: "gpt-5.2",
+		Input: responses.ResponseNewParamsInputUnion{OfInputItemList: input},
+	})
+	if err != nil {
+		panic(err)
+	}
+	if response.Status != "completed" {
+		panic("Response did not complete")
+	}
+	for _, item := range response.Output {
+		var converted responses.ResponseInputItemUnion
+		if err := json.Unmarshal([]byte(item.RawJSON()), &converted); err != nil {
+			panic(err)
+		}
+		input = append(input, converted.ToParam())
+	}
+	compaction, err := client.Responses.Compact(ctx, responses.ResponseCompactParams{
+		Model: "gpt-5.2",
+		Input: responses.ResponseCompactParamsInputUnion{OfResponseInputItemArray: input},
+	})
+	if err != nil {
+		panic(err)
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(compaction.Output); err != nil {
+		panic(err)
+	}
+}
+```
+
 ```java
-import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.core.JsonValue;
-import com.openai.models.responses.EasyInputMessage;
-import com.openai.models.responses.ResponseCompactParams;
-import com.openai.models.responses.ResponseCreateParams;
-import com.openai.models.responses.ResponseInputItem;
+import com.openai.models.responses.*;
 import java.util.ArrayList;
+import java.util.List;
 
-var input = new ArrayList<ResponseInputItem>();
-input.add(
+// Use your configured OpenAIClient named client.
+var message =
     ResponseInputItem.ofEasyInputMessage(
         EasyInputMessage.builder()
             .role(EasyInputMessage.Role.USER)
             .content("Write a very long poem about a dog.")
-            .build()));
+            .build());
 var response =
     client
         .responses()
-        .create(ResponseCreateParams.builder().model("gpt-5.2").inputOfResponse(input).build());
+        .create(
+            ResponseCreateParams.builder()
+                .model("gpt-5.2")
+                .inputOfResponse(List.of(message))
+                .build());
+var history = new ArrayList<ResponseInputItem>();
+history.add(message);
 response.output().stream()
     .map(item -> JsonValue.from(item).convert(ResponseInputItem.class))
-    .forEach(input::add);
-var compacted =
+    .forEach(history::add);
+var compaction =
     client
         .responses()
         .compact(
             ResponseCompactParams.builder()
                 .model("gpt-5.2")
-                .inputOfResponseInputItems(input)
+                .inputOfResponseInputItems(history)
                 .build());
-System.out.println(compacted.output());
+System.out.println(compaction.output());
 ```
 
 ```ruby
+require "json"
 require "openai"
 
 client = OpenAI::Client.new
@@ -835,7 +912,7 @@ compaction = client.responses.compact(
   ]
 )
 
-puts(compaction.output)
+puts(JSON.generate(compaction.output))
 ```
 
 
@@ -861,6 +938,7 @@ Example updated spec:
 </user_updates_spec>
 ```
 
+
 ### 6. Tool-calling and parallelism
 
 GPT-5.2 improves on 5.1 in tool reliability and scaffolding, especially in MCP/Atlas-style environments.
@@ -884,6 +962,7 @@ Example tool usage section:
   - Any follow-up validation performed.
 </tool_usage_rules>
 ```
+
 
 ### 7. Structured extraction, PDF, and Office workflows
 
@@ -911,6 +990,7 @@ You will extract structured data from tables/PDFs/emails into JSON.
 </extraction_spec>
 ```
 
+
 For multi-table/multi-file extraction, add guidance to:
 
 - Serialize per-document results separately.
@@ -932,12 +1012,12 @@ Use the following default mappings when updating to GPT-5.2
 
 \*Note that default reasoning level for GPT-5 is medium, and for GPT-5.1 and GPT-5.2 is none.
 
-We introduced the [Prompt Optimizer](https://platform.openai.com/chat/edit?optimize=true) in the Playground to help users quickly improve existing prompts and migrate them across GPT-5 and other OpenAI models. General steps to migrate to a new model are as follows:
+Use the following steps to test prompt changes when migrating to a new model.
 
 - Step 1: Switch models, don’t change prompts yet. Keep the prompt functionally identical so you’re testing the model change—not prompt edits. Make one change at a time.
 - Step 2: Pin reasoning_effort. Explicitly set GPT-5.2 reasoning_effort to match the prior model’s latency/depth profile (avoid provider-default “thinking” traps that skew cost/verbosity/structure).
 - Step 3: Run Evals for a baseline. After model + effort are aligned, run your eval suite. If results look good (often better at med/high), you’re ready to ship.
-- Step 4: If regressions, tune the prompt. Use Prompt Optimizer + targeted constraints (verbosity/format/schema, scope discipline) to restore parity or improve.
+- Step 4: If you see regressions, tune the prompt. Adjust specific constraints such as output format, verbosity, or scope. Compare the results with your baseline.
 - Step 5: Re-run Evals after each small change. Iterate by either bumping reasoning_effort one notch or making incremental prompt tweaks—then re-measure.
 
 ### 9. Web search and research
@@ -961,6 +1041,7 @@ Best practices to follow:
 - Write clearly and directly using Markdown (headers, bullets, tables when helpful); define acronyms, use concrete examples, and keep a natural, conversational tone.
 </web_search_rules>
 ```
+
 
 ### 10. Conclusion
 
@@ -1068,6 +1149,7 @@ Do not lead with a blunt refusal if you can safely provide something helpful imm
 First deliver what you can (safe partial answers, verified material, or a closely related helpful alternative), then clearly state any limitations (policy limits, missing/behind-paywall data, unverifiable claims).
 If something cannot be verified, say so plainly, explain what you did verify, what remains unknown, and the best next step to resolve it (without asking the user a question).
 ```
+
 
 ## Further reading
 
