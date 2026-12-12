@@ -27,7 +27,6 @@
 - [기능](#기능)
 - [아키텍처](#아키텍처)
 - [라이선스](#라이선스)
-- [Author](#author)
 
 ## 기능
 
@@ -60,15 +59,3 @@ graph TB
 ## 라이선스
 
 이 프로젝트는 [MIT LICENSE](../LICENSE)에 따라 라이선스가 부여됩니다.
-
-## Author
-
-Just [open an issue](https://github.com/agenvoy/skill-extract-official-guide/issues/new) to share an idea.
-
-<a href="https://github.com/agenvoy/skill-extract-official-guide/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=agenvoy/skill-extract-official-guide&cache_bust=2026-12-07" alt="skill-extract-official-guide contributors" />
-</a>
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

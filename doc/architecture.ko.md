@@ -167,7 +167,3 @@ stateDiagram-v2
     보고만 --> [*]
     검증 --> [*]
 ```
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)

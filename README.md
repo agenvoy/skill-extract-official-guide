@@ -27,7 +27,6 @@ Last updated: 2026-12-07
 - [Features](#features)
 - [Architecture](#architecture)
 - [License](#license)
-- [Author](#author)
 
 ## Features
 
@@ -60,15 +59,3 @@ graph TB
 ## License
 
 This project is licensed under the [MIT LICENSE](LICENSE).
-
-## Author
-
-Just [open an issue](https://github.com/agenvoy/skill-extract-official-guide/issues/new) to share an idea.
-
-<a href="https://github.com/agenvoy/skill-extract-official-guide/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=agenvoy/skill-extract-official-guide&cache_bust=2026-12-07" alt="skill-extract-official-guide contributors" />
-</a>
-
-***
-
-©️ 2026 [Pardn Chiu (邱敬幃)](https://www.linkedin.com/in/pardnchiu)
