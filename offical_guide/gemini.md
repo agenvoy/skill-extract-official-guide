@@ -1,7 +1,7 @@
 # Gemini prompt design strategies
 
-Retrieved 2026-12-07 from https://ai.google.dev/gemini-api/docs/prompting-strategies.md
-Served as markdown with Markdoc `{% %}` tags (earlier copies were converted from the devsite HTML `<article>` region).
+Retrieved 2026-12-09 from https://aistudio.google.com/docs/prompting-strategies.md
+ai.google.dev/gemini-api/docs/prompting-strategies(.md) now 301-redirects here; served as markdown with Markdoc `{% %}` tags.
 
 ---
 
@@ -9,6 +9,7 @@ Served as markdown with Markdoc `{% %}` tags (earlier copies were converted from
 > - Full documentation index: https://aistudio.google.com/llms.txt
 > - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
 > - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
 
 # Prompt design strategies  {% id="general-prompt" %}
 
@@ -938,3 +939,5 @@ Before taking any action (either tool calls *or* responses to the user), you mus
     prompt guide.
 
 -   To learn about video prompting, see the [Veo prompt guide](/docs/veo#prompt-guide).
+
+
